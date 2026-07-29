@@ -1,0 +1,152 @@
+{
+  "theme": "Light theme preferred (Apple/DJI aesthetic), with high-contrast dark mode support.",
+  "typography": {
+    "strategy": "The 'Tech Precision' strategy. Clean geometric sans-serif for headings, highly legible sans for body.",
+    "fonts": {
+      "headings": "Cabinet Grotesk or General Sans",
+      "body": "Manrope or Inter (Inter allowed for body only)",
+      "mono": "JetBrains Mono (for tech specs/SKUs)"
+    },
+    "hierarchy": {
+      "h1": "text-5xl md:text-6xl+ tracking-tighter font-semibold text-[#1D1D1F]",
+      "h2": "text-3xl md:text-4xl tracking-tight font-medium text-[#1D1D1F]",
+      "h3": "text-xl md:text-2xl font-medium text-[#1D1D1F]",
+      "body": "text-base leading-relaxed text-[#86868B]",
+      "labels": "text-xs tracking-[0.2em] uppercase font-bold text-[#86868B]"
+    }
+  },
+  "colors": {
+    "palette_name": "Premium Apple-meets-DJI",
+    "background": {
+      "primary": "#FFFFFF",
+      "secondary": "#F5F5F7",
+      "tertiary": "#E5E5EA"
+    },
+    "text": {
+      "primary": "#1D1D1F",
+      "secondary": "#86868B",
+      "inverse": "#FFFFFF"
+    },
+    "accent": {
+      "primary": "#0066FF",
+      "primary_hover": "#0051CC",
+      "success": "#34C759",
+      "warning": "#FF9500",
+      "danger": "#FF3B30"
+    },
+    "rules": [
+      "Never use pure #000000; use #1D1D1F.",
+      "Use Electric Blue (#0066FF) strictly for CTAs, active states, and primary actions.",
+      "Maintain minimum 4.5:1 contrast ratio for all text elements."
+    ]
+  },
+  "visual_enhancers": {
+    "surfaces": [
+      "Glassmorphism (Crystal Variant): Used for sticky header. `backdrop-blur-2xl bg-white/70 border-b border-black/5`.",
+      "Neumorphism (Subtle): Flat solid background `#F5F5F7` with `rounded-2xl` and no shadow for feature cards."
+    ],
+    "shadows": [
+      "Avoid heavy drop shadows. Rely on 1px subtle borders (`border-black/5`) and soft ambient shadows (`shadow-[0_8px_30px_rgb(0,0,0,0.04)]`) for hover states."
+    ],
+    "borders": "Radius of `rounded-2xl` for main cards, `rounded-full` for pill buttons."
+  },
+  "component_name": {
+    "buttons": "Pill-shaped (`rounded-full`), smooth transitions, Electric Blue background with White text for primary.",
+    "cards": "Flat (#F5F5F7), rounded-3xl, overflow-hidden. Image at top, text below. On hover, image scales up slightly.",
+    "inputs": "Shadcn inputs. `h-12`, `rounded-xl`, `bg-[#F5F5F7]`, `border-transparent`, `focus:border-[#0066FF] focus:bg-white focus:ring-1 focus:ring-[#0066FF]`.",
+    "navigation": "Sticky, glassmorphic (`backdrop-blur-2xl`), very minimal with clear spacing."
+  },
+  "grids": {
+    "bento": "Use Mode A (The 'Tetris' Grid) for the 'Why Creators Choose Us' section. Base grid `grid-cols-1 md:grid-cols-12 gap-6`.",
+    "product_grid": "Use 2, 3, or 4 columns based on breakpoint (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8`)."
+  },
+  "layouts": {
+    "spacing": "Generous spacing. Use `py-24` or `py-32` for main section padding.",
+    "hero": "Split layout or centered text over a massive high-res product image. If using text over image, ensure `bg-black/40` overlay.",
+    "product_page": "Split view: Sticky product images on the left (md:w-1/2), scrolling details on the right (md:w-1/2) with `gap-12`."
+  },
+  "motion": {
+    "hover": "Hover states must include `transition-all duration-300 ease-out`. Images in cards should `hover:scale-105`.",
+    "scroll": "Use Framer Motion for entrance animations. Elements should fade in and slide up slightly (`y: 20, opacity: 0` to `y: 0, opacity: 1`).",
+    "cart_drawer": "Smooth slide in from right.",
+    "accessibility": "Respect `prefers-reduced-motion`."
+  },
+  "accessibility": {
+    "contrast": "Always ensure text on #F5F5F7 is #1D1D1F.",
+    "focus": "All interactive elements must have a visible focus ring (`focus-visible:ring-2 focus-visible:ring-[#0066FF] focus-visible:ring-offset-2`).",
+    "aria": "Use aria-labels for icon-only buttons (like Cart icon, Mobile menu).",
+    "testing": "All interactive elements MUST include a `data-testid` attribute (e.g., `data-testid=\"add-to-cart-btn\"`)."
+  },
+  "media": {
+    "icons": "lucide-react (stroke-width 1.5 for a premium thin look).",
+    "images": "Images must be high-resolution, full-bleed where appropriate, avoiding heavy borders."
+  },
+  "3d_libraries": {
+    "recommendation": "Not strictly necessary for the MVP, but Framer Motion can be used for 3D-like hover effects on product cards."
+  },
+  "image_urls": {
+    "hero": [
+      {
+        "url": "https://images.unsplash.com/photo-1630797160666-38e8c5ba44c1?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzR8MHwxfHNlYXJjaHwyfHxjb250ZW50JTIwY3JlYXRvciUyMHZsb2dnZXJ8ZW58MHx8fHwxNzg1MzU3MTc3fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Content creator in action (Hero Background)",
+        "category": "Hero Section"
+      }
+    ],
+    "products": [
+      {
+        "url": "https://images.unsplash.com/photo-1702351002798-6ccc7598494a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njl8MHwxfHNlYXJjaHw0fHx3aXJlbGVzcyUyMG1pY3JvcGhvbmV8ZW58MHx8fHwxNzg1MzU3MTc4fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Clean wireless mic on white background",
+        "category": "Product Grid"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1521424159246-e4a66f267e4b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njl8MHwxfHNlYXJjaHwxfHx3aXJlbGVzcyUyMG1pY3JvcGhvbmV8ZW58MHx8fHwxNzg1MzU3MTc4fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Sleek microphone close up",
+        "category": "Product Grid"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1589903308904-1010c2294adc?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA3MDB8MHwxfHNlYXJjaHwxfHxwb2RjYXN0JTIwc2V0dXB8ZW58MHx8fHwxNzg1MzU3MTc4fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Podcast mic setup",
+        "category": "Product Grid"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1609081219090-a6d81d3085bf?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODd8MHwxfHNlYXJjaHwxfHxhcHBsZSUyMHN0eWxlJTIwdGVjaCUyMGdhZGdldHxlbnwwfHx8fDE3ODUzNTcxNzd8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Premium audio accessories",
+        "category": "Product Grid"
+      }
+    ],
+    "lifestyle": [
+      {
+        "url": "https://images.unsplash.com/photo-1559523161-0fc0d8b38a7a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA3MDB8MHwxfHNlYXJjaHwyfHxwb2RjYXN0JTIwc2V0dXB8ZW58MHx8fHwxNzg1MzU3MTc4fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Two creators podcasting",
+        "category": "Why Choose Us / Social Proof"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1673767298248-b128f17f89af?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzR8MHwxfHNlYXJjaHwzfHxjb250ZW50JTIwY3JlYXRvciUyMHZsb2dnZXJ8ZW58MHx8fHwxNzg1MzU3MTc3fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Creator studio setup",
+        "category": "Demonstration"
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Build the application using standard HTML/Tailwind for marketing sections and Shadcn UI for interactive elements (Dropdowns, Sheets, Dialogs).",
+    "CRITICAL: The header MUST NOT have a transparent background if content scrolls under it. Use `backdrop-blur-xl bg-white/80 border-b`.",
+    "Implement a persistent shopping cart using a Shadcn Sheet (drawer) that slides in from the right.",
+    "For the Shop page, use a CSS grid for products and ensure filters are easily accessible (sidebar on desktop, drawer on mobile).",
+    "All buttons must be pill-shaped (`rounded-full`) to match the premium tech aesthetic.",
+    "Ensure the hero section headline is bold, tightly tracked, and uses the defined font."
+  ],
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "You tend to converge toward generic, 'on distribution' outputs. Avoid this: make creative, distinctive frontends that surprise and delight.",
+    "Don't make generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur) where appropriate.",
+    "You MUST NOT apply universal transition. Eg: `transition: all`. Always add transitions for specific interactive elements.",
+    "You MUST NOT center align the app container. Do not add `.App { text-align: center; }` in the css file.",
+    "Always use modern button styles like pill-shaped with interaction animations & color relevant to the app style.",
+    "NEVER use AI assistant Emoji characters like 🤖🧠💭💡🔮🎯 etc for icons.",
+    "Every interaction needs micro-animations - hover states, transitions, parallax effects, and entrance animations.",
+    "Use 2-3x more spacing than feels comfortable. Cramped designs look cheap.",
+    "Use `sonner` for toasts. Sonner component are located in `/app/src/components/ui/sonner.tsx`.",
+    "All interactive and key informational elements MUST include a `data-testid` attribute."
+  ]
+}
