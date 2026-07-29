@@ -13,6 +13,7 @@ from routes_admin import router as admin_router  # noqa: E402
 from routes_catalog import router as catalog_router  # noqa: E402
 from routes_checkout import router as checkout_router  # noqa: E402
 from routes_misc import router as misc_router  # noqa: E402
+from routes_webhooks import router as webhook_router  # noqa: E402
 from seed_data import seed_all  # noqa: E402
 
 logging.basicConfig(
@@ -38,6 +39,7 @@ app.include_router(catalog_router)
 app.include_router(checkout_router)
 app.include_router(misc_router)
 app.include_router(admin_router)
+app.include_router(webhook_router)
 
 app.add_middleware(
     CORSMiddleware,

@@ -5,7 +5,7 @@ mongo_url = os.environ["MONGO_URL"]
 _client = AsyncIOMotorClient(mongo_url)
 db = _client[os.environ["DB_NAME"]]
 
-# Collections
+# Existing collections
 products = db.products
 categories = db.categories
 orders = db.orders
@@ -15,3 +15,9 @@ subscribers = db.subscribers
 admins = db.admins
 blog_posts = db.blog_posts
 coupons = db.coupons
+
+# Email + auth collections (new)
+emails = db.emails                          # idempotency + delivery status log
+email_events = db.email_events              # Resend webhook events
+password_reset_tokens = db.password_reset_tokens
+rate_limits = db.rate_limits

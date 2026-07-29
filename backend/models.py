@@ -141,6 +141,7 @@ class ContactMessageIn(BaseModel):
     email: EmailStr
     subject: Optional[str] = None
     message: str
+    source_page: Optional[str] = None
 
 
 class SubscribeIn(BaseModel):
@@ -157,6 +158,20 @@ class OrderUpdateIn(BaseModel):
     tracking_number: Optional[str] = None
     shipping_carrier: Optional[str] = None
     notes: Optional[str] = None
+
+
+class RefundIn(BaseModel):
+    amount: float
+    reason: Optional[str] = None
+
+
+class PasswordResetRequestIn(BaseModel):
+    email: EmailStr
+
+
+class PasswordResetConfirmIn(BaseModel):
+    token: str
+    new_password: str = Field(min_length=8, max_length=128)
 
 
 class CouponIn(BaseModel):

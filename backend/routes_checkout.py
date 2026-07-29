@@ -11,7 +11,7 @@ import stripe
 from fastapi import APIRouter, HTTPException, Request
 
 from database import coupons, orders, payment_transactions, products
-from email_service import send_admin_order_notification, send_order_confirmation
+from email_service import dispatch_internal_order_alert, dispatch_order_confirmation
 from models import CartLineIn, CheckoutRequest, OrderLine
 
 logger = logging.getLogger(__name__)
@@ -256,8 +256,8 @@ async def _mark_paid_by_session(session_id: str, payment_intent: str | None) -> 
     )
     if order:
         try:
-            send_order_confirmation(order)
-            send_admin_order_notification(order)
+            await dispatch_order_confirmation(order)
+            await dispatch_internal_order_alert(order)
         except Exception:  # noqa: BLE001
             logger.exception("Email dispatch failed")
 
@@ -317,8 +317,8 @@ async def paypal_capture(paypal_order_id: str):
         )
         if order:
             try:
-                send_order_confirmation(order)
-                send_admin_order_notification(order)
+                await dispatch_order_confirmation(order)
+                await dispatch_internal_order_alert(order)
             except Exception:  # noqa: BLE001
                 logger.exception("Email dispatch failed")
         return {"status": "paid", "order_number": order["order_number"] if order else None}

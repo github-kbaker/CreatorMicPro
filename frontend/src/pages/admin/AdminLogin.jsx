@@ -40,6 +40,9 @@ export default function AdminLogin() {
           <input required type="password" value={password} onChange={(e) => setPassword(e.target.value)} data-testid="admin-password" className="mt-2 w-full h-12 px-4 rounded-xl bg-white focus:ring-1 focus:ring-[#0066FF] focus:outline-none" />
         </div>
         <button type="submit" disabled={loading} className="btn-primary w-full" data-testid="admin-login-submit">{loading ? "Signing in..." : "Sign in"}</button>
+        <div className="text-center pt-2">
+          <a href="/admin/forgot-password" className="text-sm text-[#0066FF]" data-testid="admin-forgot-link">Forgot password?</a>
+        </div>
       </form>
     </div>
   );

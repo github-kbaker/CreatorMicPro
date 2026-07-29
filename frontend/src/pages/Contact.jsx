@@ -12,11 +12,12 @@ export default function Contact() {
     e.preventDefault();
     setLoading(true);
     try {
-      await api.post("/contact", f);
+      await api.post("/contact", { ...f, source_page: window.location.pathname });
       toast.success("Thanks — we will get back to you within 24 hours.");
       setF({ name: "", email: "", subject: "", message: "" });
     } catch (e) {
-      toast.error("Could not send. Please try again.");
+      const detail = e.response?.data?.detail;
+      toast.error(detail || "Could not send. Please try again.");
     } finally {
       setLoading(false);
     }
