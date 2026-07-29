@@ -68,10 +68,17 @@ async def require_admin(
     token = _extract_token(request, credentials)
     if not token:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
+
+    payload: Optional[dict] = None
     try:
-        payload = decode_token(token)
+        decoded = decode_token(token)
+        if isinstance(decoded, dict):
+            payload = decoded
     except jwt.PyJWTError:
+        payload = None
+
+    if payload is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
-    if not isinstance(payload, dict) or payload.get("role") != "admin":
+    if payload.get("role") != "admin":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin only")
     return payload

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { api } from "@/lib/api";
+import { logger } from "@/lib/logger";
 import { useCart } from "@/context/CartContext";
 import SEO from "@/components/SEO";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
@@ -25,7 +26,7 @@ export default function PaymentSuccess() {
           setStatus("pending");
         }
       } catch (error) {
-        console.error("PayPal capture failed:", error);
+        logger.error("PayPal capture failed:", error);
         setStatus("failed");
       }
       return;
@@ -45,7 +46,7 @@ export default function PaymentSuccess() {
           return;
         }
       } catch (error) {
-        console.warn("Payment status poll failed, retrying:", error);
+        logger.warn("Payment status poll failed, retrying:", error);
       }
       // Retry the polling loop after a short delay.
       await new Promise((res) => setTimeout(res, 2000));

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, money } from "@/lib/api";
+import { logger } from "@/lib/logger";
 import SEO from "@/components/SEO";
 import { toast } from "sonner";
 import { LogOut } from "lucide-react";
@@ -30,21 +31,28 @@ export default function AdminDashboard() {
         nav("/admin/login");
       }
     }
-  }, [nav]);
+  }, [nav, setStats, setOrders, setContacts, setSubs]);
 
   useEffect(() => {
-    // Verify session cookie is valid before loading dashboard data.
+    let alive = true;
     api
       .get("/admin/me")
-      .then(() => refresh())
-      .catch(() => nav("/admin/login"));
+      .then(() => {
+        if (alive) refresh();
+      })
+      .catch(() => {
+        if (alive) nav("/admin/login");
+      });
+    return () => {
+      alive = false;
+    };
   }, [refresh, nav]);
 
   const logout = async () => {
     try {
       await api.post("/admin/logout");
     } catch (e) {
-      console.error("Logout request failed:", e);
+      logger.error("Logout request failed:", e);
     }
     nav("/admin/login");
   };

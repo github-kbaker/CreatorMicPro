@@ -1,0 +1,196 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "name": "environment loaded",
+      "passed": true,
+      "details": {
+        "base_url": "https://creator-mic-preview.preview.emergentagent.com",
+        "admin_email": "admin@creatormicpro.com"
+      }
+    },
+    {
+      "name": "backend health",
+      "passed": true,
+      "details": {
+        "status": 200,
+        "expected": [
+          200
+        ],
+        "body": "{\"status\":\"ok\"}"
+      }
+    },
+    {
+      "name": "admin stats no token returns 401",
+      "passed": true,
+      "details": {
+        "status": 401,
+        "expected": [
+          401
+        ],
+        "body": "{\"detail\":\"Not authenticated\"}"
+      }
+    },
+    {
+      "name": "admin login returns token and cookie",
+      "passed": true,
+      "details": {
+        "status": 200,
+        "cookie_present": true,
+        "body": "<redacted>"
+      }
+    },
+    {
+      "name": "admin login response contains bearer token",
+      "passed": true,
+      "details": {
+        "token_present": true
+      }
+    },
+    {
+      "name": "admin stats happy path with Bearer",
+      "passed": true,
+      "details": {
+        "status": 200,
+        "expected": [
+          200
+        ],
+        "body": "{\"total_orders\":4,\"paid_orders\":0,\"total_contacts\":16,\"total_subscribers\":1,\"revenue\":0.0}"
+      }
+    },
+    {
+      "name": "admin stats happy path with httpOnly cookie",
+      "passed": true,
+      "details": {
+        "status": 200,
+        "expected": [
+          200
+        ],
+        "body": "{\"total_orders\":4,\"paid_orders\":0,\"total_contacts\":16,\"total_subscribers\":1,\"revenue\":0.0}"
+      }
+    },
+    {
+      "name": "admin stats wrong role returns 403",
+      "passed": true,
+      "details": {
+        "status": 403,
+        "expected": [
+          403
+        ],
+        "body": "{\"detail\":\"Admin only\"}"
+      }
+    },
+    {
+      "name": "admin stats missing role returns 403",
+      "passed": true,
+      "details": {
+        "status": 403,
+        "expected": [
+          403
+        ],
+        "body": "{\"detail\":\"Admin only\"}"
+      }
+    },
+    {
+      "name": "admin stats scalar JWT payload does not 500",
+      "passed": true,
+      "details": {
+        "status": 401,
+        "body": "{\"detail\":\"Invalid token\"}"
+      }
+    },
+    {
+      "name": "admin stats list JWT payload does not 500",
+      "passed": true,
+      "details": {
+        "status": 401,
+        "body": "{\"detail\":\"Invalid token\"}"
+      }
+    },
+    {
+      "name": "sample product available for checkout",
+      "passed": true,
+      "details": {
+        "status": 200,
+        "expected": [
+          200
+        ],
+        "body": "{\"handle\":\"creatormic-pro-wireless-duo\",\"badge\":\"Best Seller\",\"base_price\":129.0,\"category\":\"wireless-lavalier\",\"compare_at_price\":169.0,\"compatible_with\":[\"iPhone\",\"Android (USB-C)\",\"iPad\",\"DSLR / Mirrorless\",\"Mac / PC\"],\"created_at\":\"2026-07-29T20:38:23.810608+00:00\",\"description\":\"The CreatorMic Pro Wireless Duo delivers broadcast-grade wireless audio in a pocketable package. Two transmitters and one receiver let you record interviews, dialogue, and vlogs with zero setup. 60m line-of-sight ra"
+      }
+    },
+    {
+      "name": "created 200 Stripe checkout sessions",
+      "passed": true,
+      "details": {
+        "created": 200,
+        "errors": []
+      }
+    },
+    {
+      "name": "order numbers all match CMP-[A-Z0-9]{8}",
+      "passed": true,
+      "details": {
+        "sample": [
+          "CMP-AMMVIR1Z",
+          "CMP-ZAQFPZCT",
+          "CMP-KWIW15BS",
+          "CMP-MDFI5DOG",
+          "CMP-4RY11R2M",
+          "CMP-J2WUF4E0",
+          "CMP-451R6JQO",
+          "CMP-UDE5I4K8",
+          "CMP-28LYJBRV",
+          "CMP-WIQDHM63"
+        ]
+      }
+    },
+    {
+      "name": "order numbers all unique",
+      "passed": true,
+      "details": {
+        "unique": 200,
+        "total": 200
+      }
+    },
+    {
+      "name": "order suffix character entropy >= 30 bits",
+      "passed": true,
+      "details": {
+        "entropy_bits": 8247.22
+      }
+    },
+    {
+      "name": "routes_checkout.py does not import random",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "routes_checkout.py uses secrets.choice",
+      "passed": true,
+      "details": null
+    }
+  ],
+  "order_numbers_sample": [
+    "CMP-AMMVIR1Z",
+    "CMP-ZAQFPZCT",
+    "CMP-KWIW15BS",
+    "CMP-MDFI5DOG",
+    "CMP-4RY11R2M",
+    "CMP-J2WUF4E0",
+    "CMP-451R6JQO",
+    "CMP-UDE5I4K8",
+    "CMP-28LYJBRV",
+    "CMP-WIQDHM63",
+    "CMP-T4QUKX7C",
+    "CMP-5A7K5Y4C",
+    "CMP-CWHHS22K",
+    "CMP-M3V1I345",
+    "CMP-CFNYCI6Z",
+    "CMP-UCA44X1L",
+    "CMP-YV4LL54A",
+    "CMP-POMT1SXW",
+    "CMP-0QFIKRP8",
+    "CMP-O4VS763X"
+  ],
+  "order_number_count": 200
+}

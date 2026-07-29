@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { api, money } from "@/lib/api";
 import { useCart } from "@/context/CartContext";
@@ -14,13 +14,16 @@ export default function ProductDetail() {
   const [img, setImg] = useState(0);
   const { addItem } = useCart();
 
+  const load = useCallback(async () => {
+    const r = await api.get(`/products/${handle}`);
+    setP(r.data);
+    setVariant(r.data.variants[0]);
+    setImg(0);
+  }, [handle, setP, setVariant, setImg]);
+
   useEffect(() => {
-    api.get(`/products/${handle}`).then((r) => {
-      setP(r.data);
-      setVariant(r.data.variants[0]);
-      setImg(0);
-    });
-  }, [handle]);
+    load();
+  }, [load]);
 
   if (!p) return <div className="min-h-[60vh] grid place-items-center text-[#86868B]" data-testid="pd-loading">Loading...</div>;
 

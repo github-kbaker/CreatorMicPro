@@ -1,12 +1,19 @@
 import React, { createContext, useContext, useEffect, useState, useMemo, useCallback } from "react";
+import { logger } from "@/lib/logger";
 
 const CartContext = createContext(null);
 const STORAGE_KEY = "cmp_cart_v1";
 
+// Cart lines are non-sensitive (product ids, variant skus, quantities). localStorage
+// is intentional here: it survives page reloads without a backend round-trip and
+// contains nothing that would harm the user if read by malicious script. Auth tokens
+// are NEVER stored client-side — they live in an httpOnly cookie set by the backend.
+
 const readStorage = () => {
   try {
     return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-  } catch {
+  } catch (err) {
+    logger.warn("Cart storage read failed; starting empty", err);
     return [];
   }
 };
@@ -14,8 +21,9 @@ const readStorage = () => {
 const writeStorage = (items) => {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  } catch {
-    /* localStorage disabled — fine to ignore */
+  } catch (err) {
+    // Quota exceeded or storage disabled — log but do not surface to the UI.
+    logger.warn("Cart storage write failed", err);
   }
 };
 

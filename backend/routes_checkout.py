@@ -1,7 +1,7 @@
 """Checkout routes: Stripe Checkout Sessions + PayPal Orders (sandbox)."""
 import logging
 import os
-import random
+import secrets
 import string
 from datetime import datetime, timezone
 from typing import List
@@ -27,8 +27,13 @@ PAYPAL_API_BASE = (
 router = APIRouter(prefix="/api")
 
 
+_ORDER_NUMBER_ALPHABET = string.ascii_uppercase + string.digits
+
+
 def _order_number() -> str:
-    return "CMP-" + "".join(random.choices(string.ascii_uppercase + string.digits, k=8))
+    # Use cryptographically-secure randomness so order numbers cannot be
+    # guessed or enumerated by an attacker probing /api/orders/track.
+    return "CMP-" + "".join(secrets.choice(_ORDER_NUMBER_ALPHABET) for _ in range(8))
 
 
 async def _build_lines(items: List[CartLineIn]) -> tuple[List[OrderLine], float]:
