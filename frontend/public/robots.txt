@@ -1,0 +1,8 @@
+# robots.txt for creatormicpro.com
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /payment
+
+Sitemap: https://creatormicpro.com/sitemap.xml
