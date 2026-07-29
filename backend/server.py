@@ -41,10 +41,14 @@ app.include_router(misc_router)
 app.include_router(admin_router)
 app.include_router(webhook_router)
 
+_default_origin_regex = r"https?://(localhost|127\.0\.0\.1)(:\d+)?|https://([\w\-]+\.)?(creatormicpro\.com|emergent\.host|emergentagent\.com)"
+_explicit_origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip() and o.strip() != "*"]
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=os.environ.get("CORS_ORIGINS", "*").split(","),
+    allow_origins=_explicit_origins,
+    allow_origin_regex=None if _explicit_origins else _default_origin_regex,
     allow_methods=["*"],
     allow_headers=["*"],
 )

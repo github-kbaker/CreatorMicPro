@@ -1,0 +1,36 @@
+{
+  "summary": "Backend re-testing complete after code-review fixes for CreatorMic Pro. Extended /app/backend/tests/backend_test.py from 22 to 32 tests. All 32 pass. Verified: (a) admin auth via BOTH Bearer AND httpOnly cmp_admin_session cookie (HttpOnly + Secure + SameSite=Lax attributes all present in Set-Cookie); (b) /api/admin/me and /api/admin/stats reachable with cookie-only (no Authorization header); (c) POST /api/admin/logout clears session and subsequent unauth requests return 401; (d) password reset for unknown email returns generic {ok:true}; (e) contact form accepts source_page and dedups identical fingerprints within 5min (duplicate:true); (f) contact rate limit returns 429 after >5 hits from same IP within 10min (using X-Forwarded-For); (g) fulfillment_status→shipped transition succeeds and repeated PUT with same status does NOT create a duplicate row in the emails collection (idempotency verified via direct MongoDB count); (h) POST /api/webhooks/resend returns 503 while RESEND_WEBHOOK_SECRET is empty in env; (i) refund endpoint returns 200 with refund_total. Existing catalog (9 products, 6 categories, filters, search, detail, blog x3) and Stripe checkout flows still green. Fixed one test-isolation issue: test_admin_stats_unauth now uses a fresh Session (the shared session had picked up cmp_admin_session cookie from an earlier login test, causing a false pass previously masked as legitimate 200).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/admin/logout", "issue": "Endpoint does not require auth — anyone can call it. Low risk since it only deletes the caller's own cookie, but consider gating behind require_admin or accepting anonymous silently. Currently returns 200 unconditionally."},
+      {"endpoint": "/api/webhooks/resend", "issue": "Returns 503 when RESEND_WEBHOOK_SECRET is empty. This is the documented behavior; ensure the secret is populated before enabling Resend webhooks in production so signed deliveries can be accepted (currently blank in /app/backend/.env)."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/backend_test.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Populate RESEND_WEBHOOK_SECRET in backend/.env when enabling Resend webhooks in production (currently empty → 503 by design).",
+    "Optional: harden /api/admin/logout to require an authenticated session (defense-in-depth); currently it is public and just clears the cookie.",
+    "Verify browser SPA behaviour via frontend tests (skipped per request): confirm CORS allows the preview domain with credentials, and that AdminDashboard successfully reads /api/admin/me on refresh."
+  ],
+  "critical_code_review_comments": [
+    "auth.py require_admin correctly unifies Bearer + cookie extraction; payload is guarded and role is checked. Good.",
+    "routes_admin.py admin_login sets cookie with httponly=True, secure=True, samesite='lax' — matches requirement. Body still returns token for backward compat (documented).",
+    "server.py CORS uses allow_origin_regex compatible with allow_credentials=True and correctly avoids '*'. Regex covers localhost, *.creatormicpro.com, *.emergent.host, *.emergentagent.com.",
+    "tests/backend_test.py no longer hardcodes ADMIN_PASSWORD; raises RuntimeError if unset. Confirmed via inspection.",
+    "routes_admin.py admin_logout is not behind require_admin — cosmetic; caller can only delete their own cookie.",
+    "routes_checkout.py still uses variable name 'l' in a comprehension (E741) — carried over from prior iteration.",
+    "email_service send_template records a doc via _record(idempotency_key,...) so repeated PUTs on same status truly are single-doc; verified by pymongo count."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py (added 10 new tests for cookie session, logout, /admin/me, password reset unknown, contact source_page+duplicate, contact rate limit, shipping transition idempotency, resend webhook 503, refund endpoint; fixed test_admin_stats_unauth to use fresh Session)"
+  ],
+  "success_rate": {"backend": "100% (32/32)", "frontend": "N/A (skipped per request)"},
+  "test_credentials": "Admin: admin@creatormicpro.com / CreatorMic2026! (read from ADMIN_PASSWORD env var — no hardcoding in test file)",
+  "seed_data_creation": "During test run: 1 stripe order (CMP-*), TEST-prefixed contact msgs (dup + rate-limit stream), 1 subscriber, 1 password_reset_tokens row for unknown-email path is NOT created (user lookup gates it).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "All 32 backend tests green. Cookie-based admin session verified end-to-end (login → cookie set with HttpOnly/Secure/SameSite=Lax → cookie-only requests to /admin/me and /admin/stats succeed → logout clears cookie → subsequent request 401). Test file reads ADMIN_PASSWORD from env; before running pytest, `set -a && source /app/backend/.env && set +a`. Frontend testing intentionally skipped per review_request.",
+  "rca of the issue": "N/A — no functional regression. One test-only isolation bug found and fixed: the session-scoped `s` fixture retained the cmp_admin_session cookie set during test_admin_login_success, causing test_admin_stats_unauth to reach the endpoint authenticated (200 instead of 401). Fix: use a fresh requests.Session() inside the unauth test to guarantee no cookies/headers leak between tests."
+}

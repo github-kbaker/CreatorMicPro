@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { api } from "@/lib/api";
 import { useCart } from "@/context/CartContext";
@@ -13,45 +13,49 @@ export default function PaymentSuccess() {
   const [orderNumber, setOrderNumber] = useState(null);
   const { clear } = useCart();
 
-  useEffect(() => {
-    const check = async () => {
-      if (paypalOrderId) {
-        try {
-          const r = await api.post(`/paypal/capture/${paypalOrderId}`);
-          if (r.data.status === "paid") {
-            setStatus("paid");
-            setOrderNumber(r.data.order_number);
-            clear();
-          } else {
-            setStatus("pending");
-          }
-        } catch {
-          setStatus("failed");
+  const check = useCallback(async () => {
+    if (paypalOrderId) {
+      try {
+        const r = await api.post(`/paypal/capture/${paypalOrderId}`);
+        if (r.data.status === "paid") {
+          setStatus("paid");
+          setOrderNumber(r.data.order_number);
+          clear();
+        } else {
+          setStatus("pending");
         }
-        return;
-      }
-      if (!sessionId) {
+      } catch (error) {
+        console.error("PayPal capture failed:", error);
         setStatus("failed");
-        return;
       }
-      // Poll for up to 20s
-      for (let i = 0; i < 10; i++) {
-        try {
-          const r = await api.get(`/payments/status/${sessionId}`);
-          if (r.data.payment_status === "paid") {
-            setStatus("paid");
-            setOrderNumber(r.data.order_number);
-            clear();
-            return;
-          }
-        } catch { /* keep trying */ }
-        await new Promise((res) => setTimeout(res, 2000));
+      return;
+    }
+    if (!sessionId) {
+      setStatus("failed");
+      return;
+    }
+    // Poll for up to 20s
+    for (let i = 0; i < 10; i += 1) {
+      try {
+        const r = await api.get(`/payments/status/${sessionId}`);
+        if (r.data.payment_status === "paid") {
+          setStatus("paid");
+          setOrderNumber(r.data.order_number);
+          clear();
+          return;
+        }
+      } catch (error) {
+        console.warn("Payment status poll failed, retrying:", error);
       }
-      setStatus("pending");
-    };
+      // Retry the polling loop after a short delay.
+      await new Promise((res) => setTimeout(res, 2000));
+    }
+    setStatus("pending");
+  }, [paypalOrderId, sessionId, clear]);
+
+  useEffect(() => {
     check();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionId, paypalOrderId]);
+  }, [check]);
 
   return (
     <div className="max-w-2xl mx-auto px-6 md:px-10 py-24 text-center fade-in" data-testid="page-payment-success">

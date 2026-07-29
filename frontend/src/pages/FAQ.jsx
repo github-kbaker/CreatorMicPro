@@ -59,8 +59,8 @@ export default function FAQ() {
             <div key={g.title}>
               <h2 className="text-h3 text-[#1D1D1F] mb-4">{g.title}</h2>
               <Accordion type="single" collapsible className="space-y-3">
-                {g.items.map((it, i) => (
-                  <AccordionItem key={i} value={`${g.title}-${i}`} className="bg-[#F5F5F7] rounded-2xl px-6 border-0">
+                {g.items.map((it) => (
+                  <AccordionItem key={`${g.title}-${it.q}`} value={`${g.title}-${it.q}`} className="bg-[#F5F5F7] rounded-2xl px-6 border-0">
                     <AccordionTrigger className="text-left font-display text-base hover:no-underline">{it.q}</AccordionTrigger>
                     <AccordionContent className="text-[#86868B]">{it.a}</AccordionContent>
                   </AccordionItem>

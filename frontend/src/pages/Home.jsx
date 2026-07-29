@@ -7,11 +7,11 @@ import { Radio, Zap, Shield, Truck, Headphones, ChevronRight, Play, CheckCircle2
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const FAQS = [
-  { q: "Do CreatorMic Pro microphones work with my iPhone?", a: "Yes — every product ships with USB-C, Lightning, and 3.5mm adapters so you can plug directly into your iPhone (Lightning or USB-C), iPad, Android phone, or camera without extra purchases." },
-  { q: "What is the shipping time?", a: "Orders ship within 24 hours from our fulfillment center. Standard US delivery is 3-5 business days. Free shipping on all orders over $50." },
-  { q: "What is your return policy?", a: "30-day risk-free returns on all products. If you are not happy, return it for a full refund — we cover return shipping in the US." },
-  { q: "How long is the range on your wireless mics?", a: "Solo Wireless: 40m line-of-sight. Pro Duo: 60m line-of-sight. Both include intelligent frequency hopping to maintain a stable connection in crowded RF environments." },
-  { q: "Can I use two mics at once?", a: "Yes — the CreatorMic Pro Wireless Duo is a dual-channel system with two transmitters and one receiver, perfect for interviews and podcasts." },
+  { id: "faq-iphone", q: "Do CreatorMic Pro microphones work with my iPhone?", a: "Yes — every product ships with USB-C, Lightning, and 3.5mm adapters so you can plug directly into your iPhone (Lightning or USB-C), iPad, Android phone, or camera without extra purchases." },
+  { id: "faq-shipping", q: "What is the shipping time?", a: "Orders ship within 24 hours from our fulfillment center. Standard US delivery is 3-5 business days. Free shipping on all orders over $50." },
+  { id: "faq-returns", q: "What is your return policy?", a: "30-day risk-free returns on all products. If you are not happy, return it for a full refund — we cover return shipping in the US." },
+  { id: "faq-range", q: "How long is the range on your wireless mics?", a: "Solo Wireless: 40m line-of-sight. Pro Duo: 60m line-of-sight. Both include intelligent frequency hopping to maintain a stable connection in crowded RF environments." },
+  { id: "faq-multi", q: "Can I use two mics at once?", a: "Yes — the CreatorMic Pro Wireless Duo is a dual-channel system with two transmitters and one receiver, perfect for interviews and podcasts." },
 ];
 
 export default function Home() {
@@ -216,9 +216,9 @@ export default function Home() {
           <p className="eyebrow mb-3">Frequently asked</p>
           <h2 className="text-h2 text-[#1D1D1F] mb-10">You have questions. We have answers.</h2>
           <Accordion type="single" collapsible className="space-y-3" data-testid="home-faq">
-            {FAQS.map((f, idx) => (
-              <AccordionItem key={idx} value={`i-${idx}`} className="bg-white rounded-2xl px-6 border border-black/5">
-                <AccordionTrigger className="text-left font-display text-lg hover:no-underline" data-testid={`faq-q-${idx}`}>{f.q}</AccordionTrigger>
+            {FAQS.map((f) => (
+              <AccordionItem key={f.id} value={f.id} className="bg-white rounded-2xl px-6 border border-black/5">
+                <AccordionTrigger className="text-left font-display text-lg hover:no-underline" data-testid={`faq-q-${f.id}`}>{f.q}</AccordionTrigger>
                 <AccordionContent className="text-[#86868B]">{f.a}</AccordionContent>
               </AccordionItem>
             ))}

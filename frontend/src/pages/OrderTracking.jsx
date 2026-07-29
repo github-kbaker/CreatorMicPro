@@ -90,8 +90,8 @@ export default function OrderTracking() {
             <div className="soft-card p-6 md:p-8">
               <p className="eyebrow mb-4">Items</p>
               <div className="space-y-4">
-                {order.lines.map((l, i) => (
-                  <div key={i} className="flex gap-3 items-center">
+                {order.lines.map((l) => (
+                  <div key={`${l.variant_name}-${l.product_name}`} className="flex gap-3 items-center">
                     {l.image && <img src={l.image} alt="" className="w-16 h-16 rounded-xl object-cover bg-white" />}
                     <div className="flex-1">
                       <p className="font-medium">{l.product_name}</p>

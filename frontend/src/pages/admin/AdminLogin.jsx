@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { api } from "@/lib/api";
 import SEO from "@/components/SEO";
 import { toast } from "sonner";
@@ -14,8 +14,8 @@ export default function AdminLogin() {
     e.preventDefault();
     setLoading(true);
     try {
-      const r = await api.post("/admin/login", { email, password });
-      localStorage.setItem("cmp_admin_token", r.data.token);
+      // Sets an httpOnly session cookie server-side; response body is ignored.
+      await api.post("/admin/login", { email, password });
       toast.success("Welcome back");
       nav("/admin");
     } catch {
@@ -33,15 +33,15 @@ export default function AdminLogin() {
         <h1 className="text-h3">Sign in</h1>
         <div>
           <label className="text-sm">Email</label>
-          <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} data-testid="admin-email" className="mt-2 w-full h-12 px-4 rounded-xl bg-white focus:ring-1 focus:ring-[#0066FF] focus:outline-none" />
+          <input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} data-testid="admin-email" className="mt-2 w-full h-12 px-4 rounded-xl bg-white focus:ring-1 focus:ring-[#0066FF] focus:outline-none" />
         </div>
         <div>
           <label className="text-sm">Password</label>
-          <input required type="password" value={password} onChange={(e) => setPassword(e.target.value)} data-testid="admin-password" className="mt-2 w-full h-12 px-4 rounded-xl bg-white focus:ring-1 focus:ring-[#0066FF] focus:outline-none" />
+          <input required type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} data-testid="admin-password" className="mt-2 w-full h-12 px-4 rounded-xl bg-white focus:ring-1 focus:ring-[#0066FF] focus:outline-none" />
         </div>
         <button type="submit" disabled={loading} className="btn-primary w-full" data-testid="admin-login-submit">{loading ? "Signing in..." : "Sign in"}</button>
         <div className="text-center pt-2">
-          <a href="/admin/forgot-password" className="text-sm text-[#0066FF]" data-testid="admin-forgot-link">Forgot password?</a>
+          <Link to="/admin/forgot-password" className="text-sm text-[#0066FF]" data-testid="admin-forgot-link">Forgot password?</Link>
         </div>
       </form>
     </div>

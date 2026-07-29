@@ -6,9 +6,16 @@ import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
-from auth import create_token, hash_password, require_admin, verify_password
+from auth import (
+    SESSION_COOKIE,
+    SESSION_MAX_AGE,
+    create_token,
+    hash_password,
+    require_admin,
+    verify_password,
+)
 from database import admins, contacts, orders, password_reset_tokens, subscribers
 from email_service import (
     dispatch_password_reset,
@@ -50,7 +57,7 @@ def _client_ip(req: Request) -> str:
 # Login / Session
 # --------------------------------------------------------------------------- #
 @router.post("/login")
-async def admin_login(payload: AdminLoginIn, request: Request):
+async def admin_login(payload: AdminLoginIn, request: Request, response: Response):
     ip = _client_ip(request)
     if not rate_check("admin_login", ip, limit=10, window_seconds=300):
         raise HTTPException(429, "Too many attempts. Try again in a few minutes.")
@@ -62,7 +69,25 @@ async def admin_login(payload: AdminLoginIn, request: Request):
         raise HTTPException(401, "Invalid credentials")
     logger.info("Admin login OK for %s from %s", user["email"], ip)
     token = create_token(user["email"])
+    # httpOnly cookie is the primary session transport for the browser SPA.
+    response.set_cookie(
+        key=SESSION_COOKIE,
+        value=token,
+        max_age=SESSION_MAX_AGE,
+        httponly=True,
+        secure=True,
+        samesite="lax",
+        path="/",
+    )
+    # We also return the token in the body for backward compatibility with
+    # server-to-server tests and CLI callers that use the Bearer header.
     return {"token": token, "email": user["email"]}
+
+
+@router.post("/logout")
+async def admin_logout(response: Response):
+    response.delete_cookie(SESSION_COOKIE, path="/")
+    return {"ok": True}
 
 
 @router.get("/me")

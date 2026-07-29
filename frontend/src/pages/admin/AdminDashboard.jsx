@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, money } from "@/lib/api";
 import SEO from "@/components/SEO";
@@ -13,7 +13,7 @@ export default function AdminDashboard() {
   const [subs, setSubs] = useState([]);
   const nav = useNavigate();
 
-  const refresh = async () => {
+  const refresh = useCallback(async () => {
     try {
       const [s, o, c, sub] = await Promise.all([
         api.get("/admin/stats"),
@@ -30,19 +30,22 @@ export default function AdminDashboard() {
         nav("/admin/login");
       }
     }
-  };
+  }, [nav]);
 
   useEffect(() => {
-    if (!localStorage.getItem("cmp_admin_token")) {
-      nav("/admin/login");
-      return;
-    }
-    refresh();
-    // eslint-disable-next-line
-  }, []);
+    // Verify session cookie is valid before loading dashboard data.
+    api
+      .get("/admin/me")
+      .then(() => refresh())
+      .catch(() => nav("/admin/login"));
+  }, [refresh, nav]);
 
-  const logout = () => {
-    localStorage.removeItem("cmp_admin_token");
+  const logout = async () => {
+    try {
+      await api.post("/admin/logout");
+    } catch (e) {
+      console.error("Logout request failed:", e);
+    }
     nav("/admin/login");
   };
 

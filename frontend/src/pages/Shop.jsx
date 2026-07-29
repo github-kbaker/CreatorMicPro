@@ -12,15 +12,27 @@ export default function Shop() {
   const category = params.get("category") || "";
 
   useEffect(() => {
-    api.get("/categories").then((r) => setCats(r.data));
-  }, []);
+    let alive = true;
+    api.get("/categories").then((r) => {
+      if (alive) setCats(r.data);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [setCats]);
 
   useEffect(() => {
+    let alive = true;
     const p = {};
     if (category) p.category = category;
     if (q) p.q = q;
-    api.get("/products", { params: p }).then((r) => setProducts(r.data));
-  }, [category, q]);
+    api.get("/products", { params: p }).then((r) => {
+      if (alive) setProducts(r.data);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [category, q, setProducts]);
 
   const activeCat = useMemo(() => cats.find((c) => c.slug === category), [cats, category]);
   const title = activeCat ? activeCat.name : "Shop all";

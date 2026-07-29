@@ -3,15 +3,9 @@ import axios from "axios";
 export const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
 
-export const api = axios.create({ baseURL: API, withCredentials: false });
-
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("cmp_admin_token");
-  if (token && config.url?.includes("/admin/")) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
+// withCredentials is required so the browser sends the httpOnly `cmp_admin_session`
+// cookie set by the backend on admin login. No admin token is ever stored in localStorage.
+export const api = axios.create({ baseURL: API, withCredentials: true });
 
 export const money = (n) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n || 0);
