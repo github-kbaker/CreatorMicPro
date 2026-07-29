@@ -10,7 +10,7 @@ export default function ProductCard({ product }) {
       data-testid={`product-card-${product.handle}`}
       className="group block soft-card overflow-hidden"
     >
-      <div className="aspect-square overflow-hidden bg-white">
+      <div className="aspect-square overflow-hidden bg-white relative">
         <img
           src={product.images?.[0]}
           alt={product.name}
@@ -18,7 +18,7 @@ export default function ProductCard({ product }) {
           className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
         />
         {product.badge && (
-          <span className="absolute mt-3 ml-3 px-3 py-1 rounded-full bg-white/95 backdrop-blur-md text-[10px] font-bold uppercase tracking-widest text-[#0066FF]" style={{ position: "absolute" }}>
+          <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/95 backdrop-blur-md text-[10px] font-bold uppercase tracking-widest text-[#0066FF]">
             {product.badge}
           </span>
         )}
