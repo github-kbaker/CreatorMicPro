@@ -14,6 +14,7 @@ from routes_catalog import router as catalog_router  # noqa: E402
 from routes_checkout import router as checkout_router  # noqa: E402
 from routes_misc import router as misc_router  # noqa: E402
 from routes_webhooks import router as webhook_router  # noqa: E402
+from security_headers import SecurityHeadersMiddleware  # noqa: E402
 from seed_data import seed_all  # noqa: E402
 
 logging.basicConfig(
@@ -43,6 +44,8 @@ app.include_router(webhook_router)
 
 _default_origin_regex = r"https?://(localhost|127\.0\.0\.1)(:\d+)?|https://([\w\-]+\.)?(creatormicpro\.com|emergent\.host|emergentagent\.com)"
 _explicit_origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip() and o.strip() != "*"]
+
+app.add_middleware(SecurityHeadersMiddleware)
 
 app.add_middleware(
     CORSMiddleware,
