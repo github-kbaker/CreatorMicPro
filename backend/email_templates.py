@@ -185,8 +185,11 @@ def _addr_lines(a: dict | None) -> str:
 # --------------------------------------------------------------------------- #
 # 3. Customer order confirmation
 # --------------------------------------------------------------------------- #
-def order_confirmation(order: dict) -> dict:
-    track_url = site_url("/track")
+def order_confirmation(order: dict, raw_tracking_token: str | None = None) -> dict:
+    if raw_tracking_token:
+        track_url = site_url(f"/track/{raw_tracking_token}")
+    else:
+        track_url = site_url("/track")
     body = f"""
       <span class="badge">Order confirmed</span>
       <h1 style="margin-top:12px">Thanks for your order.</h1>

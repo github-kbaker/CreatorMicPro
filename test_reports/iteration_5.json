@@ -1,0 +1,25 @@
+{
+  "summary": "Iteration 5 retest after email_templates.order_confirmation signature fix. All 50 tests pass (18/18 tracking-token suite, 32/32 backend regression). Added integration test that seeds order+payment_transaction, calls _mark_paid_by_session, and verifies both order_confirmation and internal_order_alert emails are queued with status='skipped_no_key' (RESEND_API_KEY unset in preview). PayPal path verified by code inspection - mirrors Stripe path exactly (routes_checkout.py L327-329).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_tracking_tokens.py",
+    "/app/backend/tests/backend_test.py",
+    "/app/backend/tests/test_iteration5_integration.py",
+    "/app/test_reports/pytest/iteration_5.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Fix confirmed: email_templates.order_confirmation(order, raw_tracking_token=None) now accepts kwarg and both html+text bodies embed site_url('/track/{token}') when supplied, falling back to /track otherwise (verified by test_order_confirmation_template_uses_token_url).",
+    "routes_checkout._mark_paid_by_session and POST /api/paypal/capture/{id} both call tracking_tokens.issue_token then dispatch_order_confirmation(order, raw_token=...) + dispatch_internal_order_alert(order) inside a try/except - no more silent TypeError.",
+    "Integration test proves: after Stripe session marked paid, orders collection has tracking_token_hash set, and emails collection has both idempotency_key='order_confirmation:{n}' and 'internal_order_alert:{n}' rows with status='skipped_no_key'."
+  ],
+  "updated_files": ["/app/backend/tests/test_iteration5_integration.py (new)"],
+  "success_rate": {"backend": "100% (51/51 including new integration test)", "frontend": "not tested (backend only per request)"},
+  "test_credentials": "admin@creatormicpro.com / ADMIN_PASSWORD from /app/backend/.env",
+  "seed_data_creation": "test_iteration5_integration.py creates one order + payment_transaction per run, cleans up in finally block. Order-number prefix CMP-TEST for identification.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "email_templates.order_confirmation signature drift bug from iteration_4 is fully fixed. Both payment providers (Stripe webhook + PayPal sync capture) now correctly queue confirmation and internal alert emails after a paid order. In preview env, RESEND_API_KEY is unset so emails record status='skipped_no_key' - this is expected and the code path is exercised end-to-end.",
+  "rca of the issue": "iteration_4 RCA: email_templates.order_confirmation signature did not accept raw_tracking_token, causing dispatch_order_confirmation to raise TypeError, silently swallowed by try/except in _mark_paid_by_session. Fix: added raw_tracking_token kwarg with fallback to /track. Verified end-to-end via new integration test."
+}
