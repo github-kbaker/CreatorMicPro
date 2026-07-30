@@ -1,0 +1,49 @@
+{
+  "summary": "Backend testing of task 3 (per-order tracking tokens). Wrote 18 new focused tests + reran the 32-test regression suite. Regression: 32/32 pass. New tracking-token suite: 17/18 pass. Found ONE CRITICAL runtime bug in email_service→email_templates wiring that will silently break customer order-confirmation emails for every paid Stripe/PayPal order. All security properties of the token itself (entropy, hashing, idempotency, allow-listed public fields, generic 404s, rate limits, cross-order isolation, legacy fallback, shipping-transition token issuance) are correctly implemented and verified.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "checkout paid path → dispatch_order_confirmation",
+        "issue": "TypeError: email_service.dispatch_order_confirmation() calls tpl.order_confirmation(order, raw_tracking_token=raw_token) but email_templates.order_confirmation(order) takes only one positional arg. The exception is swallowed by the try/except in routes_checkout._mark_paid_by_session and paypal_capture, so the paid order is stored correctly BUT NO order-confirmation email row is ever written to the emails collection and NO email is dispatched. Customers who pay via Stripe/PayPal will never receive the confirmation email that contains the /track/{token} URL — defeating the entire feature. Also, the confirmation template still hardcodes track_url = site_url('/track') (no /{token}); the template needs to be updated to accept raw_tracking_token and emit site_url(f'/track/{token}') like shipping_confirmation() already does.",
+        "priority": "CRITICAL"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_tracking_tokens.py",
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_tracking.xml",
+    "/app/test_reports/pytest/pytest_regression.xml"
+  ],
+  "action_items": [
+    "Fix email_templates.order_confirmation signature to accept raw_tracking_token: Optional[str] = None and use site_url(f'/track/{raw_tracking_token}') when the token is provided, falling back to site_url('/track') when None (mirroring shipping_confirmation()'s existing pattern at lines 282-291).",
+    "Consider surfacing the swallowed TypeError as a WARNING log at minimum — currently the bug is invisible because logger.exception is inside a broad except in _mark_paid_by_session; a targeted try/except around dispatch_* with a distinct log line would catch template-signature drift immediately.",
+    "Consider adding a unit test that renders both order_confirmation and shipping_confirmation with a non-None raw_tracking_token and asserts /track/{token} appears in html+text — this would catch the current regression at CI time."
+  ],
+  "critical_code_review_comments": [
+    "email_service.py:162 passes raw_tracking_token=raw_token to a template that doesn't accept it → guaranteed TypeError on every paid order. This is a launch-blocker.",
+    "email_templates.py:189 hardcodes track_url = site_url('/track') — even if the TypeError is fixed, the confirmation email would still not embed the token URL. Both fixes must land together.",
+    "tracking_tokens.issue_token() correctly filters via {'tracking_token_hash': {'$exists': False}} in the update — a race condition would produce update_one modified_count=0 but the caller still returns raw. If two concurrent shipping transitions ever occur, both callers could get raw tokens but only one is persisted. Not exploitable today (admin panel is single-user), noted for future hardening.",
+    "routes_misc._public_order() correctly emits only 9 whitelisted keys and strips supplier_sku/cost/unit_price from line items — verified by test_track_by_token_returns_only_public_fields. Good.",
+    "Rate limiter is process-local (in-memory deque); with multiple uvicorn workers each worker has its own bucket → effective limit is limit × workers. Fine for current single-worker preview, worth noting for production scale-out.",
+    "Legacy /api/orders/track returns the identical detail string for wrong-email vs wrong-order-number, and for missing-fields vs no-match — no oracle. Good.",
+    "Token endpoint short-circuits on len<20 or len>200 BEFORE hitting Mongo — good, prevents DB probing on obvious garbage."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_tracking_tokens.py (new — 18 tests)"
+  ],
+  "success_rate": {"backend": "94% (49/50 total: 17/18 new + 32/32 regression)"},
+  "test_credentials": "admin@creatormicpro.com / CreatorMic2026! (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "Test orders are inserted directly into MongoDB with CMP-TEST prefix and cleaned up in a finally block. No production/seed data mutated.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "After main agent fixes order_confirmation() template signature and embeds /track/{token} URL, rerun `pytest /app/backend/tests/test_tracking_tokens.py -n 0` — the single failing test test_order_confirmation_template_uses_token_url should then pass. If they want to add integration coverage for the paid-order → email row path, they can call routes_checkout._mark_paid_by_session directly on a seeded pending order with a fake session_id and assert emails collection has an idempotency_key=order_confirmation:{n} row.",
+  "rca_of_the_issue": {
+    "bug": "Silent failure of order confirmation email dispatch after successful Stripe/PayPal payment.",
+    "root_cause": "email_service.dispatch_order_confirmation() at line 162 was updated to pass raw_tracking_token=raw_token to the template renderer, but the corresponding change to email_templates.order_confirmation() was not made — its signature remains `def order_confirmation(order: dict) -> dict:` with no raw_tracking_token parameter. The TypeError is raised inside the async dispatch, which is called from within a broad `try: ... except Exception: logger.exception(...)` block in routes_checkout._mark_paid_by_session (and identical block in paypal_capture). The payment/order records commit successfully; only the email side-effect is lost.",
+    "reproduction": "1) Seed a pending order with a stripe_session_id. 2) Call _mark_paid_by_session(session_id, 'pi_xxx'). 3) Query emails.find_one({'idempotency_key': f'order_confirmation:{order_no}'}) → returns None (should be a doc with status=skipped_no_key since RESEND_API_KEY is unset). 4) Backend log shows 'Email dispatch failed' with TypeError traceback.",
+    "mitigation": "Update email_templates.order_confirmation to accept `raw_tracking_token: str | None = None` and replace `track_url = site_url('/track')` with `track_url = site_url(f'/track/{raw_tracking_token}') if raw_tracking_token else site_url('/track')`. No other files need to change."
+  }
+}

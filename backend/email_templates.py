@@ -279,11 +279,16 @@ def _carrier_url(carrier: str | None, tracking: str | None) -> str | None:
     return tmpl.format(t=tracking) if tmpl else None
 
 
-def shipping_confirmation(order: dict, shipped_at: str) -> dict:
+def shipping_confirmation(order: dict, shipped_at: str, raw_tracking_token: str | None = None) -> dict:
     carrier = order.get("shipping_carrier") or "Carrier"
     tracking = order.get("tracking_number") or ""
     carrier_url = _carrier_url(order.get("shipping_carrier"), tracking)
-    track_link = carrier_url or site_url("/track")
+    if carrier_url:
+        track_link = carrier_url
+    elif raw_tracking_token:
+        track_link = site_url(f"/track/{raw_tracking_token}")
+    else:
+        track_link = site_url("/track")
     body = f"""
       <span class="badge">Shipped</span>
       <h1 style="margin-top:12px">Your order is on the way.</h1>

@@ -13,6 +13,7 @@ from fastapi import APIRouter, HTTPException, Request
 from database import coupons, orders, payment_transactions, products
 from email_service import dispatch_internal_order_alert, dispatch_order_confirmation
 from models import CartLineIn, CheckoutRequest, OrderLine
+import tracking_tokens
 
 logger = logging.getLogger(__name__)
 
@@ -261,7 +262,8 @@ async def _mark_paid_by_session(session_id: str, payment_intent: str | None) -> 
     )
     if order:
         try:
-            await dispatch_order_confirmation(order)
+            raw_token = await tracking_tokens.issue_token(orders, order["order_number"])
+            await dispatch_order_confirmation(order, raw_token=raw_token)
             await dispatch_internal_order_alert(order)
         except Exception:  # noqa: BLE001
             logger.exception("Email dispatch failed")
@@ -322,7 +324,8 @@ async def paypal_capture(paypal_order_id: str):
         )
         if order:
             try:
-                await dispatch_order_confirmation(order)
+                raw_token = await tracking_tokens.issue_token(orders, order["order_number"])
+                await dispatch_order_confirmation(order, raw_token=raw_token)
                 await dispatch_internal_order_alert(order)
             except Exception:  # noqa: BLE001
                 logger.exception("Email dispatch failed")

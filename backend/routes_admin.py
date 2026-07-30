@@ -31,6 +31,7 @@ from models import (
     RefundIn,
 )
 from rate_limit import check as rate_check
+import tracking_tokens
 
 logger = logging.getLogger(__name__)
 
@@ -228,7 +229,11 @@ async def admin_update_order(order_number: str, payload: OrderUpdateIn, _=Depend
     try:
         if new_status and new_status != old_status:
             if new_status == "shipped":
-                await dispatch_shipping_confirmation(updated)
+                # Ensure a tracking token exists so the shipping email links
+                # to the secure /track/{token} URL. `issue_token` is a no-op
+                # when the order already has a token.
+                raw_token = await tracking_tokens.issue_token(orders, order_number)
+                await dispatch_shipping_confirmation(updated, raw_token=raw_token)
             else:
                 await dispatch_status_update(updated, new_status)
     except Exception:  # noqa: BLE001

@@ -23,6 +23,7 @@ import RefundPolicy from "@/pages/RefundPolicy";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import Terms from "@/pages/Terms";
 import OrderTracking from "@/pages/OrderTracking";
+import TrackByToken from "@/pages/TrackByToken";
 import Blog from "@/pages/Blog";
 import BlogPost from "@/pages/BlogPost";
 import Support from "@/pages/Support";
@@ -61,6 +62,7 @@ function AppShell() {
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms-of-service" element={<Terms />} />
           <Route path="/track" element={<OrderTracking />} />
+          <Route path="/track/:token" element={<TrackByToken />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="/support" element={<Support />} />

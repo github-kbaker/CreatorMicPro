@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="9" skipped="0" tests="18" time="6.220" timestamp="2026-07-30T00:55:47.223595+00:00" hostname="agent-env-ea3da369-a943-43af-8db0-9d44bf4d07c9"><testcase classname="tests.test_tracking_tokens" name="test_new_raw_token_shape" time="0.000" /><testcase classname="tests.test_tracking_tokens" name="test_new_raw_token_high_entropy_uniqueness" time="0.001" /><testcase classname="tests.test_tracking_tokens" name="test_hash_token_sha256" time="0.000" /><testcase classname="tests.test_tracking_tokens" name="test_tokens_equal_constant_time" time="0.000" /><testcase classname="tests.test_tracking_tokens" name="test_issue_token_idempotent" time="0.042" /><testcase classname="tests.test_tracking_tokens" name="test_issue_token_unknown_order" time="0.001"><failure message="RuntimeError: Event loop is closed">tests/test_tracking_tokens.py:124: in test_issue_token_unknown_order
+    assert event_loop.run_until_complete(run()) is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:654: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_tracking_tokens.py:123: in run
+    return await tracking_tokens.issue_token(orders_coll, "CMP-DOESNOTEXIST")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tracking_tokens.py:55: in issue_token
+    order = await orders_coll.find_one({"order_number": order_number}, {"_id": 0, "tracking_token_hash": 1})
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/motor/metaprogramming.py:74: in method
+    return framework.run_on_executor(
+/root/.venv/lib/python3.11/site-packages/motor/frameworks/asyncio/__init__.py:85: in run_on_executor
+    return loop.run_in_executor(_EXECUTOR, functools.partial(fn, *args, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:817: in run_in_executor
+    self._check_closed()
+/usr/local/lib/python3.11/asyncio/base_events.py:520: in _check_closed
+    raise RuntimeError('Event loop is closed')
+E   RuntimeError: Event loop is closed</failure></testcase><testcase classname="tests.test_tracking_tokens" name="test_track_by_token_returns_only_public_fields" time="0.001"><failure message="RuntimeError: Event loop is closed">tests/test_tracking_tokens.py:131: in test_track_by_token_returns_only_public_fields
+    order_no, raw, _ = event_loop.run_until_complete(setup())
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:654: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_tracking_tokens.py:130: in setup
+    return await _seed_order(with_token=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_tracking_tokens.py:87: in _seed_order
+    await orders_coll.insert_one(doc)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/motor/metaprogramming.py:74: in method
+    return framework.run_on_executor(
+/root/.venv/lib/python3.11/site-packages/motor/frameworks/asyncio/__init__.py:85: in run_on_executor
+    return loop.run_in_executor(_EXECUTOR, functools.partial(fn, *args, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:817: in run_in_executor
+    self._check_closed()
+/usr/local/lib/python3.11/asyncio/base_events.py:520: in _check_closed
+    raise RuntimeError('Event loop is closed')
+E   RuntimeError: Event loop is closed</failure></testcase><testcase classname="tests.test_tracking_tokens" name="test_track_by_altered_token_returns_404_generic" time="0.001"><failure message="RuntimeError: Event loop is closed">tests/test_tracking_tokens.py:155: in test_track_by_altered_token_returns_404_generic
+    order_no, raw, _ = event_loop.run_until_complete(setup())
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:654: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_tracking_tokens.py:154: in setup
+    return await _seed_order(with_token=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_tracking_tokens.py:87: in _seed_order
+    await orders_coll.insert_one(doc)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/motor/metaprogramming.py:74: in method
+    return framework.run_on_executor(
+/root/.venv/lib/python3.11/site-packages/motor/frameworks/asyncio/__init__.py:85: in run_on_executor
+    return loop.run_in_executor(_EXECUTOR, functools.partial(fn, *args, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:817: in run_in_executor
+    self._check_closed()
+/usr/local/lib/python3.11/asyncio/base_events.py:520: in _check_closed
+    raise RuntimeError('Event loop is closed')
+E   RuntimeError: Event loop is closed</failure></testcase><testcase classname="tests.test_tracking_tokens" name="test_track_by_too_short_token_returns_404" time="0.196" /><testcase classname="tests.test_tracking_tokens" name="test_track_by_too_long_token_returns_404" time="0.101" /><testcase classname="tests.test_tracking_tokens" name="test_cross_order_isolation" time="0.001"><failure message="RuntimeError: Event loop is closed">tests/test_tracking_tokens.py:182: in test_cross_order_isolation
+    (order_a, raw_a, _), (order_b, raw_b, _) = event_loop.run_until_complete(setup())
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:654: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_tracking_tokens.py:179: in setup
+    a = await _seed_order(email="a@example.com", with_token=True)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_tracking_tokens.py:87: in _seed_order
+    await orders_coll.insert_one(doc)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/motor/metaprogramming.py:74: in method
+    return framework.run_on_executor(
+/root/.venv/lib/python3.11/site-packages/motor/frameworks/asyncio/__init__.py:85: in run_on_executor
+    return loop.run_in_executor(_EXECUTOR, functools.partial(fn, *args, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:817: in run_in_executor
+    self._check_closed()
+/usr/local/lib/python3.11/asyncio/base_events.py:520: in _check_closed
+    raise RuntimeError('Event loop is closed')
+E   RuntimeError: Event loop is closed</failure></testcase><testcase classname="tests.test_tracking_tokens" name="test_track_token_rate_limit_30_per_15min" time="3.314" /><testcase classname="tests.test_tracking_tokens" name="test_track_legacy_rate_limit_10_per_15min" time="1.113" /><testcase classname="tests.test_tracking_tokens" name="test_legacy_track_works_for_untokenized_order" time="0.001"><failure message="RuntimeError: Event loop is closed">tests/test_tracking_tokens.py:228: in test_legacy_track_works_for_untokenized_order
+    order_no, _, _ = event_loop.run_until_complete(setup())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:654: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_tracking_tokens.py:227: in setup
+    return await _seed_order(email="legacy@example.com", with_token=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_tracking_tokens.py:89: in _seed_order
+    await orders_coll.insert_one(doc)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/motor/metaprogramming.py:74: in method
+    return framework.run_on_executor(
+/root/.venv/lib/python3.11/site-packages/motor/frameworks/asyncio/__init__.py:85: in run_on_executor
+    return loop.run_in_executor(_EXECUTOR, functools.partial(fn, *args, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:817: in run_in_executor
+    self._check_closed()
+/usr/local/lib/python3.11/asyncio/base_events.py:520: in _check_closed
+    raise RuntimeError('Event loop is closed')
+E   RuntimeError: Event loop is closed</failure></testcase><testcase classname="tests.test_tracking_tokens" name="test_legacy_track_case_insensitive_email" time="0.001"><failure message="RuntimeError: Event loop is closed">tests/test_tracking_tokens.py:247: in test_legacy_track_case_insensitive_email
+    order_no, _, _ = event_loop.run_until_complete(setup())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:654: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_tracking_tokens.py:246: in setup
+    return await _seed_order(email="mixedcase@example.com")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_tracking_tokens.py:89: in _seed_order
+    await orders_coll.insert_one(doc)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/motor/metaprogramming.py:74: in method
+    return framework.run_on_executor(
+/root/.venv/lib/python3.11/site-packages/motor/frameworks/asyncio/__init__.py:85: in run_on_executor
+    return loop.run_in_executor(_EXECUTOR, functools.partial(fn, *args, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:817: in run_in_executor
+    self._check_closed()
+/usr/local/lib/python3.11/asyncio/base_events.py:520: in _check_closed
+    raise RuntimeError('Event loop is closed')
+E   RuntimeError: Event loop is closed</failure></testcase><testcase classname="tests.test_tracking_tokens" name="test_legacy_track_wrong_email_same_message" time="0.001"><failure message="RuntimeError: Event loop is closed">tests/test_tracking_tokens.py:263: in test_legacy_track_wrong_email_same_message
+    order_no, _, _ = event_loop.run_until_complete(setup())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:654: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_tracking_tokens.py:262: in setup
+    return await _seed_order(email="right@example.com")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_tracking_tokens.py:89: in _seed_order
+    await orders_coll.insert_one(doc)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/motor/metaprogramming.py:74: in method
+    return framework.run_on_executor(
+/root/.venv/lib/python3.11/site-packages/motor/frameworks/asyncio/__init__.py:85: in run_on_executor
+    return loop.run_in_executor(_EXECUTOR, functools.partial(fn, *args, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:817: in run_in_executor
+    self._check_closed()
+/usr/local/lib/python3.11/asyncio/base_events.py:520: in _check_closed
+    raise RuntimeError('Event loop is closed')
+E   RuntimeError: Event loop is closed</failure></testcase><testcase classname="tests.test_tracking_tokens" name="test_order_confirmation_template_uses_token_url" time="0.002"><failure message="TypeError: order_confirmation() got an unexpected keyword argument 'raw_tracking_token'">tests/test_tracking_tokens.py:302: in test_order_confirmation_template_uses_token_url
+    result = tpl.order_confirmation(order, raw_tracking_token=raw)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: order_confirmation() got an unexpected keyword argument 'raw_tracking_token'</failure></testcase><testcase classname="tests.test_tracking_tokens" name="test_shipping_transition_issues_token_and_dispatches_email" time="0.334"><failure message="RuntimeError: Event loop is closed">tests/test_tracking_tokens.py:320: in test_shipping_transition_issues_token_and_dispatches_email
+    order_no, _, _ = event_loop.run_until_complete(setup())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:654: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_tracking_tokens.py:319: in setup
+    return await _seed_order(email="ship@example.com", with_token=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_tracking_tokens.py:89: in _seed_order
+    await orders_coll.insert_one(doc)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/motor/metaprogramming.py:74: in method
+    return framework.run_on_executor(
+/root/.venv/lib/python3.11/site-packages/motor/frameworks/asyncio/__init__.py:85: in run_on_executor
+    return loop.run_in_executor(_EXECUTOR, functools.partial(fn, *args, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:817: in run_in_executor
+    self._check_closed()
+/usr/local/lib/python3.11/asyncio/base_events.py:520: in _check_closed
+    raise RuntimeError('Event loop is closed')
+E   RuntimeError: Event loop is closed</failure></testcase></testsuite></testsuites>

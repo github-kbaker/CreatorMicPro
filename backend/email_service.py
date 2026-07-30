@@ -158,8 +158,8 @@ async def dispatch_contact_alert(contact: dict) -> None:
     )
 
 
-async def dispatch_order_confirmation(order: dict) -> None:
-    payload = tpl.order_confirmation(order)
+async def dispatch_order_confirmation(order: dict, raw_token: str | None = None) -> None:
+    payload = tpl.order_confirmation(order, raw_tracking_token=raw_token)
     await send_template(
         idempotency_key=f"order_confirmation:{order['order_number']}",
         template_name="order_confirmation",
@@ -182,9 +182,9 @@ async def dispatch_internal_order_alert(order: dict) -> None:
     )
 
 
-async def dispatch_shipping_confirmation(order: dict) -> None:
+async def dispatch_shipping_confirmation(order: dict, raw_token: str | None = None) -> None:
     shipped_at = datetime.now(timezone.utc).strftime("%B %d, %Y")
-    payload = tpl.shipping_confirmation(order, shipped_at)
+    payload = tpl.shipping_confirmation(order, shipped_at, raw_tracking_token=raw_token)
     await send_template(
         idempotency_key=f"shipping:{order['order_number']}",
         template_name="shipping_confirmation",
