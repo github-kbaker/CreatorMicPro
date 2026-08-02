@@ -105,7 +105,13 @@ export default function Home() {
               data-testid={`category-${c.slug}`}
               className="soft-card group overflow-hidden aspect-[4/3] relative"
             >
-              <img src={c.image} alt={c.name} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <img
+                src={c.image}
+                alt={c.image_alt || c.name}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
               <div className="absolute bottom-4 left-4 right-4">
                 <p className="text-white font-display font-bold text-lg leading-tight">{c.name}</p>

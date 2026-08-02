@@ -15,19 +15,22 @@ CATEGORIES = [
         "slug": "wireless-lavalier",
         "name": "Wireless Lavalier Microphones",
         "description": "Clip-on wireless mics with rock-solid range for creators on the move.",
-        "image": "https://images.unsplash.com/photo-1702351002798-6ccc7598494a?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200",
+        "image": "/products/wireless-lavalier.webp",
+        "image_alt": "Wireless Lavalier Microphone for creators",
     },
     {
         "slug": "usb-c-microphones",
         "name": "USB-C Microphones",
         "description": "Plug-and-play studio quality for Android phones, iPads, and laptops.",
-        "image": "https://images.unsplash.com/photo-1521424159246-e4a66f267e4b?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200",
+        "image": "/products/usb-c.webp",
+        "image_alt": "USB-C Wireless Microphone Charging Kit",
     },
     {
         "slug": "lightning-microphones",
         "name": "Lightning-Compatible Microphones",
         "description": "MFi-certified microphones purpose-built for iPhone creators.",
-        "image": "https://images.unsplash.com/photo-1589903308904-1010c2294adc?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200",
+        "image": "/products/lightning.webp",
+        "image_alt": "Lightning-Compatible Wireless Microphone Kit",
     },
     {
         "slug": "microphone-adapters",
@@ -398,9 +401,22 @@ BLOG_POSTS = [
 
 
 async def seed_all() -> None:
-    # Categories
+    # Categories — force-update image + alt on the three product-photo cards so
+    # asset-refresh changes take effect on existing databases (setOnInsert alone
+    # would only apply on the initial seed).
+    _FORCE_UPDATE_SLUGS = {"wireless-lavalier", "usb-c-microphones", "lightning-microphones"}
     for c in CATEGORIES:
-        await categories.update_one({"slug": c["slug"]}, {"$setOnInsert": {"id": str(uuid.uuid4()), **c}}, upsert=True)
+        if c["slug"] in _FORCE_UPDATE_SLUGS:
+            await categories.update_one(
+                {"slug": c["slug"]},
+                {
+                    "$set": {"image": c["image"], "image_alt": c.get("image_alt"), "name": c["name"], "description": c["description"]},
+                    "$setOnInsert": {"id": str(uuid.uuid4()), "slug": c["slug"]},
+                },
+                upsert=True,
+            )
+        else:
+            await categories.update_one({"slug": c["slug"]}, {"$setOnInsert": {"id": str(uuid.uuid4()), **c}}, upsert=True)
 
     # Products
     for p in PRODUCTS:
