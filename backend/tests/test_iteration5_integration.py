@@ -69,4 +69,11 @@ async def _flow():
 
 
 def test_mark_paid_by_session_queues_both_emails():
-    asyncio.run(_flow())
+    try:
+        loop = asyncio.get_event_loop()
+        if loop.is_closed():
+            raise RuntimeError()
+    except RuntimeError:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+    loop.run_until_complete(_flow())

@@ -1,0 +1,33 @@
+{
+  "summary": "Iteration 8 verifies the stock guard + atomic idempotent decrement + email single-dispatch invariants added to routes_checkout.py. Backend: 56/56 pytest tests pass (51 iteration_7 regression + 5 new iteration_8 tests covering stock-out 409, sold-out 0-stock 409 with 'sold out' copy, unknown-session 404, pending status does not fabricate 'paid', and double-invocation of _mark_paid_by_session yields exactly one stock decrement + at most one order_confirmation + one internal_order_alert email row). Frontend smoke on production preview URL: home loads, category card 'Wireless Lavalier' navigates to /shop?category=wireless-lavalier, product detail page renders, Add-to-Cart opens the cart drawer with correct qty=1 and subtotal $129.00 with green toast 'CreatorMic Pro Wireless Duo added to cart', /payment/success with an unknown session_id shows 'Confirming your payment...' (server-verifies, does NOT fabricate paid from URL). No regressions introduced.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/backend/tests/test_iteration5_integration.py",
+    "/app/backend/tests/test_tracking_tokens.py",
+    "/app/backend/tests/test_iteration8_stock_idempotency.py",
+    "/app/backend/tests/conftest.py",
+    "/app/test_reports/pytest/iteration_8.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "routes_checkout._decrement_stock uses `{sku, stock: {$gte: qty}}` positional filter — correctly prevents negative stock under race. Good.",
+    "_mark_paid_by_session guards on `payment_status: {$ne: 'paid'}` and only proceeds when `modified_count > 0` — verified idempotent by running the helper twice back-to-back: stock decrements by exactly qty (not 2*qty), payment_transactions flips to paid once, and only 2 email rows are created (order_confirmation + internal_order_alert) — no duplicates.",
+    "paypal_capture path uses the same `payment_status: {$ne: 'paid'}` guard in find_one_and_update — symmetric and correct. Not exercised live in preview (creds unset → 503), but code review confirms invariant.",
+    "Stock guard in _build_lines happens BEFORE any Stripe session is created, so 409 responses do not leak Stripe sessions or persist orders — verified via mongo count before/after.",
+    "Preexisting: test_iteration5_integration.py used `asyncio.run(_flow())` which creates+closes a fresh event loop per invocation. When another async test in the same xdist worker also used asyncio.run, Motor's module-level AsyncIOMotorClient stayed bound to the first (closed) loop and the second test failed with 'Event loop is closed / attached to a different loop'. Fixed by adding /app/backend/tests/conftest.py that installs a session-scoped event loop and switching iteration5 to `loop.run_until_complete(_flow())`. Purely a test-harness fix — no product code changed."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration8_stock_idempotency.py (new)",
+    "/app/backend/tests/conftest.py (new — session-scoped event_loop fixture)",
+    "/app/backend/tests/test_iteration5_integration.py (asyncio.run → loop.run_until_complete for xdist compatibility)"
+  ],
+  "success_rate": {"backend": "100% (56/56)", "frontend": "100% smoke (home → category filter → product detail → add-to-cart drawer → payment/success server-verify)"},
+  "test_credentials": "admin@creatormicpro.com / CreatorMic2026! (from /app/memory/test_credentials.md and backend/.env ADMIN_PASSWORD).",
+  "seed_data_creation": "test_iteration8 temporarily zeros a variant's stock and immediately restores it in try/finally. Idempotency test inserts one TEST_-prefixed order + payment_transactions row and cleans them up (plus decremented stock is restored) in finally. Test emails prefixed test_*@example.com.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Run backend suite: `set -a && . backend/.env && . frontend/.env && set +a && export TEST_ADMIN_PASSWORD=$ADMIN_PASSWORD && cd backend && pytest tests/ -v --junitxml=/app/test_reports/pytest/iteration_N.xml`. Both backend/.env and frontend/.env must be sourced (frontend/.env supplies REACT_APP_BACKEND_URL used by the tests). Cart persistence localStorage key is `cmp_cart_v1` (not `cmp_cart`). PayPal and Resend remain unconfigured in preview — 503/skipped_no_key are expected. New iteration_8 tests directly import `_mark_paid_by_session` from routes_checkout to exercise the paid transition without a live Stripe payment; they respect the session-scoped event loop provided by conftest.py.",
+  "rca of the issue": "N/A — no product bugs found this iteration. Only test-harness fix: cross-test event-loop pollution between iteration5 and new iteration8 async tests was resolved by centralizing an event-loop fixture in conftest.py so Motor's async client stays bound to a live loop for the whole session."
+}
