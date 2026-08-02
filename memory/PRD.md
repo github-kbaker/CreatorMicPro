@@ -51,3 +51,12 @@ Build a modern, mobile-first e-commerce website for CreatorMic Pro (creatormicpr
 - Product reviews UI
 - Wishlist / accounts for buyers
 - Server-side Stripe Tax (calc_only) once claimable sandbox is claimed
+
+## Changelog
+
+### 2026-02-02 — Iteration 7 (Code Quality P0 cleanup)
+- Removed stale `/* eslint-disable no-console */` wrappers in `frontend/src/lib/logger.js` (dead directive — logger only calls `console.*` inside a helper, ESLint doesn't flag it in that scope).
+- Re-audited hook dependencies in `CartContext.jsx`, `Shop.jsx`, `ProductDetail.jsx`, `Home.jsx`, `PaymentSuccess.jsx`, `AdminDashboard.jsx` — all dep arrays already correct; no changes required.
+- Backend lint: clean (0 issues). Frontend lint: only 3 remaining warnings in third-party Shadcn `components/ui/*` (untouchable).
+- Regression: `testing_agent` iteration_7 → 51/51 backend pytest pass + full frontend smoke pass.
+- Known false positives explicitly not "fixed": Python `is None` (correct PEP 8), cart data in `localStorage` (no PII/secrets).
