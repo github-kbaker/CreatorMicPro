@@ -8,7 +8,6 @@
  */
 const isProd = process.env.NODE_ENV === "production";
 
-/* eslint-disable no-console */
 export const logger = {
   info: (...args) => {
     if (!isProd) console.info(...args);
@@ -22,6 +21,5 @@ export const logger = {
     console.error(...args);
   },
 };
-/* eslint-enable no-console */
 
 export default logger;
