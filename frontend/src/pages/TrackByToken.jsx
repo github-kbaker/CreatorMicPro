@@ -6,6 +6,7 @@ import { Truck, CheckCircle2, Package, Clock, XCircle, Loader2 } from "lucide-re
 
 const STAGES = ["unfulfilled", "processing", "shipped", "delivered"];
 const LABELS = { unfulfilled: "Order received", processing: "Preparing", shipped: "Shipped", delivered: "Delivered" };
+const STAGE_ICONS = [CheckCircle2, Clock, Truck, Package];
 
 export default function TrackByToken() {
   const { token } = useParams();
@@ -71,7 +72,7 @@ export default function TrackByToken() {
               <div className="mt-8 grid grid-cols-4 gap-2">
                 {STAGES.map((s, i) => {
                   const active = i <= stageIdx;
-                  const Icon = i === 0 ? CheckCircle2 : i === 1 ? Clock : i === 2 ? Truck : Package;
+                  const Icon = STAGE_ICONS[i];
                   return (
                     <div key={s} className="text-center">
                       <div className={`w-10 h-10 mx-auto rounded-full grid place-items-center ${active ? "bg-[#0066FF] text-white" : "bg-[#E5E5EA] text-[#86868B]"}`}>
