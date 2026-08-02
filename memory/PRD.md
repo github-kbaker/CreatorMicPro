@@ -54,6 +54,13 @@ Build a modern, mobile-first e-commerce website for CreatorMic Pro (creatormicpr
 
 ## Changelog
 
+### 2026-02-02 — Iteration 8 (Inventory + Idempotency)
+- Added stock guard in `_build_lines` (routes_checkout.py) — checkout rejects with HTTP 409 and a clear message when requested qty > available stock. No Stripe/PayPal session or pending order is created on stock-out.
+- Added atomic `_decrement_stock(order_lines)` helper using `{sku, stock: {$gte: qty}}` positional filter so inventory can never go negative under a race.
+- Wired decrement into both the Stripe paid transition (`_mark_paid_by_session`) and the PayPal capture path — both guarded by `payment_status != paid`, so duplicate Stripe webhooks or repeated `/paypal/capture` redirects decrement stock exactly once and send confirmation emails exactly once.
+- PayPal capture now returns the existing `order_number` on repeated redirects so the confirmation page keeps working.
+- Testing: 56/56 pytest (51 regression + 5 new — stock-out 409, sold-out copy, unknown-session 404, pending doesn't fabricate paid, double-invocation single-decrement invariant). Frontend smoke: category → shop → product → add-to-cart → drawer → payment/success server-verify all pass.
+
 ### 2026-02-02 — Iteration 7 (Code Quality P0 cleanup)
 - Removed stale `/* eslint-disable no-console */` wrappers in `frontend/src/lib/logger.js` (dead directive — logger only calls `console.*` inside a helper, ESLint doesn't flag it in that scope).
 - Re-audited hook dependencies in `CartContext.jsx`, `Shop.jsx`, `ProductDetail.jsx`, `Home.jsx`, `PaymentSuccess.jsx`, `AdminDashboard.jsx` — all dep arrays already correct; no changes required.
